@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Балтийский регион — Карта событий</title>
+  <meta name="description" content="Интерактивная карта событий Балтийского региона: база знаний, фильтры по категориям и датам, лента новостей.">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet.markercluster@1.4.1/dist/MarkerCluster.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet.markercluster@1.4.1/dist/MarkerCluster.Default.css" />
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="page-map">
+  <div class="app">
+    <header class="header">
+      <div class="header-left">
+        <a href="index.html" class="logo-link">
+          <img src="herzen-logo.png" alt="Герценовский университет" class="logo-herzen">
+        </a>
+        <div class="brand">
+          <h1>Балтийский регион|Baltic Region</h1>
+          <span class="subtitle">Карта событий региона</span>
+        </div>
+      </div>
+      <nav class="header-nav">
+        <a href="index.html" class="nav-link active" data-nav="map">
+          <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"/></svg>
+          Карта
+        </a>
+        <a href="database.html" class="nav-link nav-link-db" data-nav="database">
+          <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
+          База данных
+        </a>
+        <a href="settings.html" class="nav-link nav-link-settings" data-nav="settings">
+          <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-2 2 2 2 0 01-2-2v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83 0 2 2 0 010-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 01-2-2 2 2 0 012-2h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 010-2.83 2 2 0 012.83 0l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 012-2 2 2 0 012 2v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 0 2 2 0 010 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 012 2 2 2 0 01-2 2h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+          Настройки
+        </a>
+        <span id="auth-nav-container"></span>
+      </nav>
+    </header>
+
+    <main class="main">
+      <section class="map-section">
+        <div id="map"></div>
+
+        <aside class="sidebar">
+        <section class="event-feed">
+          <div class="feed-header">
+            <h2>Статистика событий</h2>
+            <button class="btn-refresh" type="button" aria-label="Обновить статистику и ленту">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 4v6h-6M1 20v-6h6"/><path d="M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15"/></svg>
+              Обновить
+            </button>
+          </div>
+          <div class="stats">
+            <div class="stat-box stat-total">
+              <span class="stat-label">ВСЕГО</span>
+              <span class="stat-value" id="stat-total">0</span>
+            </div>
+            <div class="stats-categories" id="stats-categories"></div>
+            <div class="stats-bases" id="stats-bases"></div>
+          </div>
+
+          <div class="monthly-chart-section">
+            <div class="monthly-chart-header">
+              <span class="monthly-chart-title">Активность по месяцам</span>
+              <span class="monthly-chart-peak" id="monthly-chart-peak"></span>
+            </div>
+            <div class="monthly-chart-bars" id="monthly-chart"></div>
+          </div>
+
+          <div class="filters">
+            <div class="filters-header">
+              <h3>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+                Фильтры
+              </h3>
+              <button class="btn-reset" type="button">Сброс</button>
+            </div>
+            <input type="search" class="search-input" id="filter-search" placeholder="Поиск по описанию..." />
+            <div class="filter-selects">
+              <select class="filter-select" id="filter-category">
+                <option value="">Категория (все)</option>
+              </select>
+              <select class="filter-select" id="filter-actor">
+                <option value="">Международный актор (все)</option>
+              </select>
+            </div>
+            <div class="date-inputs">
+              <label class="date-label"><span>Период с</span><input type="date" class="date-input" id="filter-date-from" value="2022-01-01" /></label>
+              <label class="date-label"><span>по</span><input type="date" class="date-input" id="filter-date-to" /></label>
+            </div>
+          </div>
+
+          <div class="news-feed">
+            <h3 class="news-feed-title">Лента новостей</h3>
+            <div class="news-feed-content" id="news-feed-content">
+              <div class="news-feed-empty" id="news-feed-empty">Канал не подключён. Укажите его во вкладке «Настройки».</div>
+              <div class="news-feed-link-wrap hidden" id="news-feed-link-wrap">
+                <a href="#" target="_blank" rel="noopener" class="news-feed-channel-link" id="news-feed-channel-link">Открыть канал в Telegram</a>
+              </div>
+              <div class="news-feed-rss-wrap hidden" id="news-feed-rss-wrap">
+                <div class="news-feed-rss-list" id="news-feed-rss-list"></div>
+                <div class="news-feed-rss-loading hidden" id="news-feed-rss-loading">Загрузка…</div>
+                <div class="news-feed-rss-error hidden" id="news-feed-rss-error"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+        </aside>
+
+        <aside class="countries-panel">
+        <h3 class="countries-panel-title">Страны региона</h3>
+        <ul class="countries-list">
+          <!-- Группа: Россия и Беларусь в одном красном блоке -->
+          <li class="country-item country-group country-group-critical">
+            <div class="country-group-row">
+              <button type="button" class="country-alliance-badge country-alliance-badge-ru" data-alliance="ru_by" title="Показать события Союзного государства">
+                Союзное государство
+              </button>
+              <button type="button" class="country-popup-trigger" data-country="Россия" title="Подробнее" aria-label="Подробнее о России">
+                <img src="flags/ru.jpg" alt="" class="country-flag" width="36" height="27" />
+                <span class="country-name">Россия</span>
+              </button>
+              <button type="button" class="country-popup-trigger" data-country="Беларусь" title="Подробнее" aria-label="Подробнее о Беларуси">
+                <img src="flags/by.jpg" alt="" class="country-flag" width="36" height="27" />
+                <span class="country-name">Беларусь</span>
+              </button>
+            </div>
+          </li>
+          <!-- Блок НАТО: заголовок секции + список стран -->
+          <li class="country-item country-group country-group-nato">
+            <div class="country-nato-box">
+              <button type="button" class="country-alliance-badge country-alliance-badge-nato country-nato-label" data-alliance="nato" title="Показать события стран НАТО">
+                НАТО
+              </button>
+              <ul class="country-nato-list" role="list">
+                <li><button type="button" class="country-popup-trigger" data-country="Швеция" title="Подробнее" aria-label="Подробнее о Швеции">
+                  <img src="flags/se.jpg" alt="" class="country-flag" width="36" height="27" />
+                  <span class="country-name">Швеция</span>
+                </button></li>
+                <li><button type="button" class="country-popup-trigger" data-country="Норвегия" title="Подробнее" aria-label="Подробнее о Норвегии">
+                  <img src="flags/no.jpg" alt="" class="country-flag" width="36" height="27" />
+                  <span class="country-name">Норвегия</span>
+                </button></li>
+                <li><button type="button" class="country-popup-trigger" data-country="Финляндия" title="Подробнее" aria-label="Подробнее о Финляндии">
+                  <img src="flags/fi.jpg" alt="" class="country-flag" width="36" height="27" />
+                  <span class="country-name">Финляндия</span>
+                </button></li>
+                <li><button type="button" class="country-popup-trigger" data-country="Эстония" title="Подробнее" aria-label="Подробнее об Эстонии">
+                  <img src="flags/ee.jpg" alt="" class="country-flag" width="36" height="27" />
+                  <span class="country-name">Эстония</span>
+                </button></li>
+                <li><button type="button" class="country-popup-trigger" data-country="Латвия" title="Подробнее" aria-label="Подробнее о Латвии">
+                  <img src="flags/lv.jpg" alt="" class="country-flag" width="36" height="27" />
+                  <span class="country-name">Латвия</span>
+                </button></li>
+                <li><button type="button" class="country-popup-trigger" data-country="Литва" title="Подробнее" aria-label="Подробнее о Литве">
+                  <img src="flags/lt.jpg" alt="" class="country-flag" width="36" height="27" />
+                  <span class="country-name">Литва</span>
+                </button></li>
+                <li><button type="button" class="country-popup-trigger" data-country="Польша" title="Подробнее" aria-label="Подробнее о Польше">
+                  <img src="flags/pl.jpg" alt="" class="country-flag" width="36" height="27" />
+                  <span class="country-name">Польша</span>
+                </button></li>
+                <li><button type="button" class="country-popup-trigger" data-country="Дания" title="Подробнее" aria-label="Подробнее о Дании">
+                  <img src="flags/dk.jpg" alt="" class="country-flag" width="36" height="27" />
+                  <span class="country-name">Дания</span>
+                </button></li>
+                <li><button type="button" class="country-popup-trigger" data-country="Германия" title="Подробнее" aria-label="Подробнее о Германии">
+                  <img src="flags/de.jpg" alt="" class="country-flag" width="36" height="27" />
+                  <span class="country-name">Германия</span>
+                </button></li>
+              </ul>
+            </div>
+          </li>
+        </ul>
+        </aside>
+
+        <!-- Timeline slider -->
+        <div class="timeline-bar" id="timeline-bar">
+          <div class="timeline-dates-row">
+            <span class="tl-date-label" id="tl-from-label">—</span>
+            <span class="tl-title">Хронология событий</span>
+            <span class="tl-date-label tl-label-right" id="tl-to-label">—</span>
+          </div>
+          <div class="timeline-track-wrap">
+            <div class="tl-bg-track"></div>
+            <div class="tl-fill" id="tl-fill"></div>
+            <input type="range" class="tl-thumb" id="tl-from" min="0" max="1000" value="0" step="1" aria-label="Начало периода">
+            <input type="range" class="tl-thumb" id="tl-to" min="0" max="1000" value="1000" step="1" aria-label="Конец периода">
+          </div>
+          <div class="tl-ticks" id="tl-ticks"></div>
+        </div>
+
+      </section>
+    </main>
+  </div>
+
+  <!-- Всплывающее окно страны (пока пустое) -->
+  <div class="country-popup-overlay hidden" id="country-popup">
+    <div class="country-popup-backdrop"></div>
+    <div class="country-popup-box">
+      <div class="country-popup-header">
+        <h4 class="country-popup-title" id="country-popup-title"></h4>
+        <button type="button" class="country-popup-close" id="country-popup-close" aria-label="Закрыть">×</button>
+      </div>
+      <div class="country-popup-body" id="country-popup-body">
+        <!-- Содержимое — позже -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Модальное окно входа для администратора -->
+  <div class="modal auth-modal" id="auth-modal" aria-hidden="true">
+    <div class="modal-backdrop auth-modal-backdrop"></div>
+    <div class="modal-box">
+      <h3 class="modal-title">Вход для администратора</h3>
+      <form id="auth-form">
+        <label>
+          <span>Пароль</span>
+          <input type="password" id="auth-password" autocomplete="current-password" placeholder="Введите пароль">
+        </label>
+        <p id="auth-error" class="auth-error" aria-live="polite"></p>
+        <div class="modal-actions">
+          <button type="button" class="btn-modal-cancel btn-auth-cancel">Отмена</button>
+          <button type="submit" class="btn-modal-submit">Войти</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="common.js"></script>
+  <script src="event-icons.js"></script>
+  <script src="api.js"></script>
+  <script src="auth.js"></script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/leaflet.markercluster@1.4.1/dist/leaflet.markercluster.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>

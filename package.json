@@ -1,0 +1,11 @@
+{
+  "name": "baltic-region",
+  "private": true,
+  "description": "Сайт Балтийский регион — карта событий",
+  "scripts": {
+    "icons:transparent": "node make-icons-transparent.js"
+  },
+  "devDependencies": {
+    "sharp": "^0.33.5"
+  }
+}
